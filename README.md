@@ -182,7 +182,7 @@ The prediction pipeline:
 Prashant Kumar Puri
 
 B.Tech – Artificial Intelligence and Machine Learning
-Nalanda College of Engineering, Chandi
+
 
 GitHub:https://github.com/prashant311204
 
