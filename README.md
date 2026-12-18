@@ -17,6 +17,12 @@ The main objective is to improve manufacturing quality, reduce defective product
 - Select the best-performing classification model.
 - Build a Flask web application for predictions.
 - Allow users to upload CSV files and download prediction results.
+  
+🌐 Live Demo
+Deployed on Render
+Live Application: Wafer Fault Detection – https://sensor-fault-detection-4qc4.onrender.com
+
+You can upload a CSV file containing sensor readings and download the predicted wafer fault results
 
 ## 🛠️ Technologies Used
 
