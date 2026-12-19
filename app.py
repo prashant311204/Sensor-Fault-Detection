@@ -65,8 +65,18 @@ def upload():
 
     except Exception as e:
         lg.exception("Error occurred during prediction.")
-        raise CustomException(e, sys)
+        return render_template(
+            "upload_file.html",
+            error_message=(
+                "We couldn't process that file. Upload a readable CSV with "
+                "the 590 sensor columns used by this model."
+            ),
+        ), 400
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", "5000")),
+        debug=False,
+    )

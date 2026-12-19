@@ -1,8 +1,7 @@
-import shutil
 import os
 import sys
 import pandas as pd
-import pickle
+from werkzeug.utils import secure_filename
 from src.logger import logging
 from src.exception import CustomException
 from flask import request, Request
@@ -28,11 +27,17 @@ class PredictionPipeline:
 
     def save_input_files(self) -> str:
         try:
+            input_csv_file = self.request.files.get("file")
+            if input_csv_file is None or not input_csv_file.filename:
+                raise ValueError("Choose a CSV file before uploading.")
+
+            filename = secure_filename(input_csv_file.filename)
+            if not filename or not filename.lower().endswith(".csv"):
+                raise ValueError("Please choose a file with a .csv extension.")
+
             pred_file_input_dir = "prediction_artifacts"
             os.makedirs(pred_file_input_dir, exist_ok=True)
-
-            input_csv_file = self.request.files['file']
-            pred_file_path = os.path.join(pred_file_input_dir, input_csv_file.filename)
+            pred_file_path = os.path.join(pred_file_input_dir, filename)
 
             input_csv_file.save(pred_file_path)
 
@@ -44,6 +49,13 @@ class PredictionPipeline:
         try:
             model = self.utils.load_object(self.prediction_pipeline_config.model_file_path)
             preprocessor = self.utils.load_object(file_path=self.prediction_pipeline_config.preprocessor_path)
+
+            expected_features = getattr(preprocessor, "n_features_in_", None)
+            if expected_features is not None and features.shape[1] != expected_features:
+                raise ValueError(
+                    f"This model expects {expected_features} sensor columns; "
+                    f"the uploaded CSV has {features.shape[1]}."
+                )
 
             transformed_x = preprocessor.transform(features)
 
@@ -59,6 +71,8 @@ class PredictionPipeline:
             input_dataframe: pd.DataFrame = pd.read_csv(input_dataframe_path)
 
             input_dataframe = input_dataframe.drop(columns="Unnamed: 0") if "Unnamed: 0" in input_dataframe.columns else input_dataframe
+            if input_dataframe.empty:
+                raise ValueError("The uploaded CSV has no rows to predict.")
 
             predictions = self.predict(input_dataframe)
 
