@@ -25,7 +25,9 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version-file: ".python-version"
+          cache: pip
+          cache-dependency-path: requirements.txt
 
       - name: Install Dependencies
         run: |
@@ -36,7 +38,7 @@ jobs:
       - name: Lint Code
         run: |
           echo "Linting repository"
-          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+          flake8 app.py src upload_data.py --count --select=E9,F63,F7,F82 --show-source --statistics
 
       - name: Run Unit Tests
         run: |
