@@ -1,6 +1,7 @@
 from pymongo.mongo_client import MongoClient
 import pandas as pd
 import json
+from pathlib import Path
 
 
 # url
@@ -13,7 +14,8 @@ client=MongoClient(uri)
 DATABASE_NAME='pwskills'
 COLLECTION_NAME='waferfault'
 
-df=pd.read_csv("C:\Users\DELL\Desktop\Sensor project\notebooks\wafer_23012020_041211.csv")
+data_path = Path(__file__).resolve().parent / "notebooks" / "wafer_23012020_041211.csv"
+df = pd.read_csv(data_path)
 
 df=df.drop('Unnamed: 0',axis=1)
 
